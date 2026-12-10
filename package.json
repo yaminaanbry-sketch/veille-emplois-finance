@@ -1,0 +1,14 @@
+{
+  "name": "veille-emplois-finance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Veille personnelle des offres d'emploi en finance (Dublin, Luxembourg, Suisse, Paris, Londres)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "sync": "node scripts/sync.js",
+    "check-links": "node scripts/check-links.js",
+    "test": "node --test"
+  }
+}

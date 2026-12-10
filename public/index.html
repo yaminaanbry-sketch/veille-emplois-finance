@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veille emplois finance</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Veille emplois finance <span class="muted">Dublin · Luxembourg · Suisse · Paris · Londres</span></div>
+    <nav>
+      <a href="#/nouvelles" data-route="nouvelles">Nouvelles offres</a>
+      <a href="#/candidatures" data-route="candidatures">Mes candidatures <span id="due-badge" class="badge warn" hidden></span></a>
+      <a href="#/sources" data-route="sources">Sources</a>
+    </nav>
+    <div class="sync">
+      <span id="sync-info" class="muted"></span>
+      <button id="btn-sync" class="primary">Actualiser</button>
+    </div>
+  </header>
+  <div id="sync-progress" class="progress" hidden></div>
+  <main id="app"></main>
+
+  <dialog id="dlg-views">
+    <form method="dialog" id="views-form"></form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
