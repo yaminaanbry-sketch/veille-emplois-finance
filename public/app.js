@@ -105,6 +105,7 @@ function jobCard(j, { compact = false } = {}) {
         <div class="chips">
           ${isNew(j) ? '<span class="chip new">Nouveau</span>' : ''}
           ${!j.active ? '<span class="chip closed">Retirée du site</span>' : ''}
+          ${j.sector ? `<span class="chip type">${esc(j.sector)}</span>` : ''}
           <span class="chip contract">${esc(j.contract)}</span>
           <span class="chip">${esc(j.families.primary)}</span>
           ${!['Non précisé', 'Stage / alternance'].includes(j.level) ? `<span class="chip">${esc(j.level)}</span>` : ''}
@@ -171,7 +172,7 @@ function pageNew() {
       <h4>Détectées depuis</h4>
       <div class="seg">${[['1', '24 h'], ['7', '7 jours'], ['30', '30 jours'], ['all', 'Toutes']].map(([k, l]) => `<button data-since="${k}" class="${S.f.since === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       ${checkGroup('Localisation', 'zones', m.zones, countBy(base, (j) => j.zones))}
-      ${checkGroup('Secteur', 'sectors', (m.sectors || []).filter((s) => base.some((j) => j.sector === s)), countBy(base, (j) => j.sector))}
+      ${checkGroup('Type', 'sectors', (m.sectors || []).filter((s) => base.some((j) => j.sector === s)), countBy(base, (j) => j.sector))}
       ${checkGroup('Type de contrat', 'contracts', m.contracts, countBy(base, (j) => j.contract))}
       ${checkGroup('Expérience demandée', 'levels', m.levels, countBy(base, (j) => j.level))}
       ${checkGroup('Métier', 'families', m.families, countBy(base, (j) => j.families.tags))}
@@ -427,7 +428,7 @@ async function pageSources() {
       <p class="muted">${STATIC ? `Les offres sont collectées automatiquement chaque jour vers 7 h (heure de Dublin)${window.REPO_ACTIONS_URL ? `. Pour lancer une collecte tout de suite : <a href="${esc(window.REPO_ACTIONS_URL)}" target="_blank" rel="noopener">GitHub → Run workflow</a>` : ''}. « Actualiser » recharge les dernières données.` : 'Synchronisation automatique chaque jour (7 h par défaut, tant que l’appli tourne) et à la demande avec « Actualiser ».'}</p>
     </div>
     <table class="src">
-      <thead><tr><th>Secteur</th><th>Source</th><th>État</th><th>Offres actives</th><th>Dernière tentative</th><th>Dernier succès</th><th>Méthode et couverture</th><th></th></tr></thead>
+      <thead><tr><th>Type</th><th>Source</th><th>État</th><th>Offres actives</th><th>Dernière tentative</th><th>Dernier succès</th><th>Méthode et couverture</th><th></th></tr></thead>
       <tbody>${sources.map((s) => {
         const state = s.status === 'manual' ? (s.id === 'manual' ? '<span class="st-ok">Actif</span>' : '<span class="st-off">Non connectée</span>') : s.error && s.lastSuccess !== s.lastAttempt ? '<span class="st-err">Erreur</span>' : s.error ? '<span class="st-err">Partiel</span>' : s.lastSuccess ? '<span class="st-ok">OK</span>' : '<span class="st-off">Jamais synchronisée</span>';
         return `<tr>

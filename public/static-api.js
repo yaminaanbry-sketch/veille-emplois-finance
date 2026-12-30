@@ -33,8 +33,7 @@ export function canonicalUrl(u) {
 
 function manualJobs() {
   return Object.values(LS.get(K_MANUAL, {})).map((j) => {
-    const e = enrich({ ...j, description: '' });
-    e.sector = 'Ajout manuel';
+    const e = enrich({ ...j, description: '', sector: 'Ajout manuel' });
     e.snippet = '';
     return e;
   });

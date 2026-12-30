@@ -25,8 +25,7 @@ function allJobs() {
   for (const j of [...Object.values(db.offers.jobs), ...Object.values(db.track.manual)]) {
     const st = state[j.id];
     if (!j.active && !st) continue; // offre clôturée sans suivi : inutile
-    const e = enrich(j);
-    e.sector ||= SECTOR_OF[j.sourceId] || 'Ajout manuel';
+    const e = enrich({ ...j, sector: SECTOR_OF[j.sourceId] || 'Ajout manuel' });
     if (j.sourceId !== 'manual' && !e.zones.length) continue; // hors de vos 5 villes
     delete e.description; // allège la réponse ; un extrait suffit
     e.snippet = (j.description || '').slice(0, 400);

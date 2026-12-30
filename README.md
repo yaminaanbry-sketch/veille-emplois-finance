@@ -28,25 +28,25 @@ Au démarrage, une synchronisation se lance si la dernière date de plus de 24 h
 
 ## Sources réellement couvertes
 
-Filtre **Secteur** dans l’interface : Banque, Gestion d’actifs, Hedge funds & trading, Private equity & dette privée, Services aux fonds, Fintech.
+Filtre **Type** (un mot par employeur, affiché aussi sur chaque offre) : **CIB**, **Asset manager**, **Hedge fund**, **Trading** (market makers / prop), **Private equity**, **Wealth**, **Retail**, **Fund services**, **Fintech**, **Exchange**. Pour les banques, le type est affiné offre par offre : un poste en Asset Management chez JPMorgan est classé « Asset manager », un poste de banque privée « Wealth », un poste Chase UK ou en agence « Retail ».
 
-| Secteur | Employeur | Méthode | État |
-|---|---|---|---|
-| Banque | JPMorgan Chase | API publique Oracle Recruiting | ✅ |
-| Banque | Citi | Moteur de recherche officiel (Radancy) | ✅ |
-| Banque | Barclays | Moteur de recherche officiel (Radancy) | ✅ |
-| Banque | Société Générale | Sitemap officiel + schema.org | ✅ |
-| Banque | Crédit Agricole CIB | Flux RSS officiels Talentsoft | ⏸️ site de recrutement fermé du 18/12/2026 au 04/01/2027 (reprise automatique) |
-| Banque | UBS | API Workday | ⚠️ bloquée par l’anti-robot Cloudflare |
-| Banque | BNP Paribas | — | ❌ accès automatisés refusés : ajout par URL |
-| Gestion d’actifs | Amundi | Flux RSS officiels Talentsoft | ⏸️ même fermeture que CA CIB |
-| Gestion d’actifs | BlackRock | Moteur de recherche officiel (Radancy) | ✅ |
-| Hedge funds & trading | Squarepoint, Qube RT, Man Group, Point72, Schonfeld, ExodusPoint, AQR, Winton, Quadrature, Jane Street, DRW, Hudson River Trading, Jump, IMC, Optiver, Tower Research, Virtu, Flow Traders | API publique Greenhouse | ✅ |
-| Private equity & dette privée | Pemberton Asset Management | API publique Ashby | ✅ |
-| Services aux fonds | IQ-EQ | API publique SmartRecruiters | ✅ |
-| Fintech | Ebury, Trade Republic, Monzo, Coinbase (Greenhouse), Wise (SmartRecruiters), Qonto (Ashby) | API publiques | ✅ |
+| Type | Employeurs | Méthode |
+|---|---|---|
+| CIB | JPMorgan Chase, Citi, Barclays, Société Générale, Crédit Agricole CIB* | API Oracle, moteurs Radancy, sitemap, RSS Talentsoft |
+| Asset manager | Amundi*, BlackRock, Legal & General (LGIM) | RSS Talentsoft, Radancy, SmartRecruiters |
+| Wealth | Indosuez Wealth Management* | RSS Talentsoft |
+| Hedge fund | Squarepoint, Qube RT, Man Group, Point72, Schonfeld, ExodusPoint, AQR, Winton, Quadrature | Greenhouse |
+| Trading | Jane Street, DRW, Hudson River Trading, Jump, IMC, Optiver, Tower Research, Virtu, Flow Traders | Greenhouse |
+| Private equity | General Atlantic, Pemberton, Moonfare | Greenhouse, Ashby |
+| Fund services | IQ-EQ | SmartRecruiters |
+| Exchange | Nasdaq | Greenhouse |
+| Fintech | Stripe, Adyen, SumUp, GoCardless, Robinhood, Fireblocks, Tide, Ebury, Trade Republic, Monzo, Coinbase, Addepar, Arcesium, Wise, Alan, Pennylane, Ledger, OakNorth, Funding Circle, Trading 212, Ramp, Moneybox, Upvest, ClearBank, Pleo, Plaid, Freetrade, Mollie, Qonto, Zopa, Swile, Younited | Greenhouse, Ashby, Lever, SmartRecruiters |
 
-Non couverts automatiquement (testés) : la plupart des grandes sociétés de gestion et banques européennes (Schroders, AXA IM, DWS, Pictet, Lombard Odier, Natixis, HSBC, Deutsche Bank, Lloyds, NatWest, Julius Baer, Goldman Sachs, Morgan Stanley…). Elles utilisent des plateformes protégées contre les robots (Workday, SuccessFactors, Eightfold) ou sans API publique. Ajoutez leurs offres avec « Ajouter une offre par URL ».
+\* Les sites Talentsoft du groupe Crédit Agricole (Amundi, CA CIB, Indosuez) sont fermés du 18/12/2026 au 04/01/2027 : reprise automatique à leur réouverture.
+
+**Testés mais non couverts automatiquement** (sites protégés contre les robots, sans API publique, ou certificat invalide) : BNP Paribas, AXA, Crédit Agricole SA (hors filiales ci-dessus), CACEIS, Edenred, UBS, HSBC, Lloyds, NatWest, Standard Chartered, Deutsche Bank, Julius Baer, Goldman Sachs, Morgan Stanley, Bank of America, Schroders, abrdn, M&G, Aviva, Blackstone, KKR, Citadel, Millennium, Brevan Howard, Marshall Wace, **Revolut** (site carrières protégé). Ajoutez leurs offres avec « Ajouter une offre par URL ».
+
+**LinkedIn** : pas d’API de recherche d’emploi ouverte aux particuliers, et la collecte automatique est interdite par ses conditions d’utilisation (risque de suspension du compte). Utilisez les alertes LinkedIn et collez les liens intéressants dans « Ajouter une offre par URL ».
 
 Points à connaître :
 

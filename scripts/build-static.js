@@ -19,8 +19,7 @@ const cutoff = Date.now() - 90 * 86400000;
 const jobs = [];
 for (const j of Object.values(db.offers.jobs)) {
   if (!j.active && new Date(j.closedAt || 0) < cutoff) continue;
-  const e = enrich(j);
-  e.sector ||= SECTOR_OF[j.sourceId];
+  const e = enrich({ ...j, sector: SECTOR_OF[j.sourceId] });
   if (!e.zones.length) continue;
   e.snippet = (j.description || '').slice(0, 300);
   delete e.description;

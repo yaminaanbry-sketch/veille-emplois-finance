@@ -55,6 +55,7 @@ aside input[type=search] { width: 100%; }
 .job .sub b { color: var(--ink); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .chip { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #eef0f3; color: #344054; white-space: nowrap; }
+.chip.type { background: #1c2430; color: #fff; font-weight: 600; }
 .chip.contract { background: var(--accent-soft); color: var(--accent); }
 .chip.new { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .chip.closed { background: var(--bad-soft); color: var(--bad); }
