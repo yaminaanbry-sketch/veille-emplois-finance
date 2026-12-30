@@ -45,6 +45,11 @@ export async function fetchTalentsoft({ base, employer }, log = () => {}) {
     const qs = new URLSearchParams({ LCID: '2057', ...params });
     const xml = await getText(`${base}/handlers/offerRss.ashx?${qs}`);
     requests++;
+    if (!/<rss[\s>]/i.test(xml)) {
+      // Le site renvoie une page HTML (maintenance, fermeture temporaire…) au lieu du flux.
+      const text = stripTags(xml.replace(/<(style|script)[\s\S]*?<\/\1>/gi, '')).replace(/\s+/g, ' ').trim();
+      throw new Error(`Le site ne renvoie pas de flux RSS : « ${text.slice(0, 220)}${text.length > 220 ? '…' : ''} »`);
+    }
     const items = parseFeed(xml);
     for (const it of items) {
       const prev = found.get(it.nativeId);

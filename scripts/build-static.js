@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, DEFAULT_VIEWS } from '../lib/store.js';
 import { enrich } from '../lib/classify.js';
-import { SOURCES } from '../sources/index.js';
+import { SOURCES, SECTORS } from '../sources/index.js';
+const SECTOR_OF = Object.fromEntries(SOURCES.map((s) => [s.id, s.sector]));
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site');
@@ -19,16 +20,17 @@ const jobs = [];
 for (const j of Object.values(db.offers.jobs)) {
   if (!j.active && new Date(j.closedAt || 0) < cutoff) continue;
   const e = enrich(j);
+  e.sector ||= SECTOR_OF[j.sourceId];
   if (!e.zones.length) continue;
   e.snippet = (j.description || '').slice(0, 300);
   delete e.description;
   jobs.push(e);
 }
-fs.writeFileSync(path.join(OUT, 'data/jobs.json'), JSON.stringify({ lastFullSync: db.offers.lastFullSync || null, defaultViews: DEFAULT_VIEWS, jobs }));
+fs.writeFileSync(path.join(OUT, 'data/jobs.json'), JSON.stringify({ lastFullSync: db.offers.lastFullSync || null, defaultViews: DEFAULT_VIEWS, sectors: [...SECTORS, 'Ajout manuel'], jobs }));
 
 const sources = SOURCES.map((s) => {
   const st = db.offers.sources[s.id] || {};
-  return { id: s.id, employer: s.employer, site: s.site, method: s.method, coverage: s.coverage, note: s.note, status: s.status || 'connected',
+  return { id: s.id, sector: s.sector, employer: s.employer, site: s.site, method: s.method, coverage: s.coverage, note: s.note, status: s.status || 'connected',
     lastAttempt: st.lastAttempt || null, lastSuccess: st.lastSuccess || null, error: st.error || null, count: st.count || 0, lastResult: st.lastResult, log: st.log || [] };
 });
 fs.writeFileSync(path.join(OUT, 'data/sources.json'), JSON.stringify(sources));

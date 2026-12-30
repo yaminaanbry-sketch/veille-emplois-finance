@@ -34,6 +34,7 @@ export function canonicalUrl(u) {
 function manualJobs() {
   return Object.values(LS.get(K_MANUAL, {})).map((j) => {
     const e = enrich({ ...j, description: '' });
+    e.sector = 'Ajout manuel';
     e.snippet = '';
     return e;
   });
@@ -52,7 +53,7 @@ export async function staticApi(url, opts = {}) {
       .map((j) => ({ ...j, state: state[j.id] || {} }));
     return { jobs, lastFullSync: d.lastFullSync };
   }
-  if (url === '/api/meta') return { zones: ZONES, contracts: CONTRACTS, families: FAMILIES, levels: LEVELS };
+  if (url === '/api/meta') return { zones: ZONES, contracts: CONTRACTS, families: FAMILIES, levels: LEVELS, sectors: d.sectors || [] };
   if (url === '/api/views') {
     if (method === 'PUT') { LS.set(K_VIEWS, body); return body; }
     return LS.get(K_VIEWS, d.defaultViews);

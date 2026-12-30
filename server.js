@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db } from './lib/store.js';
 import { enrich, ZONES, CONTRACTS, FAMILIES, LEVELS } from './lib/classify.js';
-import { SOURCES } from './sources/index.js';
+import { SOURCES, SECTORS } from './sources/index.js';
+const SECTOR_OF = Object.fromEntries(SOURCES.map((s) => [s.id, s.sector]));
 import { startSync, syncStatus, scheduleDaily } from './lib/sync.js';
 import { addManual } from './lib/manual.js';
 
@@ -25,6 +26,7 @@ function allJobs() {
     const st = state[j.id];
     if (!j.active && !st) continue; // offre clôturée sans suivi : inutile
     const e = enrich(j);
+    e.sector ||= SECTOR_OF[j.sourceId] || 'Ajout manuel';
     if (j.sourceId !== 'manual' && !e.zones.length) continue; // hors de vos 5 villes
     delete e.description; // allège la réponse ; un extrait suffit
     e.snippet = (j.description || '').slice(0, 400);
@@ -37,7 +39,7 @@ function allJobs() {
 function sourcesView() {
   return SOURCES.map((s) => {
     const st = db.offers.sources[s.id] || {};
-    return { id: s.id, employer: s.employer, site: s.site, method: s.method, coverage: s.coverage, note: s.note, status: s.status || 'connected',
+    return { id: s.id, sector: s.sector, employer: s.employer, site: s.site, method: s.method, coverage: s.coverage, note: s.note, status: s.status || 'connected',
       lastAttempt: st.lastAttempt || null, lastSuccess: st.lastSuccess || null, error: st.error || null, count: st.count || 0, lastResult: st.lastResult, log: st.log || [] };
   }).concat([{ id: 'manual', employer: 'Ajouts manuels', method: 'URL saisie par vous', status: 'manual', coverage: 'Toute annonce', count: Object.keys(db.track.manual).length }]);
 }
@@ -47,7 +49,7 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (p === '/api/jobs' && req.method === 'GET') return send(res, 200, { jobs: allJobs(), lastFullSync: db.offers.lastFullSync || null });
-    if (p === '/api/meta') return send(res, 200, { zones: ZONES, contracts: CONTRACTS, families: FAMILIES, levels: LEVELS });
+    if (p === '/api/meta') return send(res, 200, { zones: ZONES, contracts: CONTRACTS, families: FAMILIES, levels: LEVELS, sectors: [...SECTORS, 'Ajout manuel'] });
     if (p === '/api/sources') return send(res, 200, { sources: sourcesView(), lastFullSync: db.offers.lastFullSync || null });
     if (p === '/api/sync' && req.method === 'POST') { const { source } = await body(req); const r = startSync(source); return send(res, 202, { ...r, promise: undefined }); }
     if (p === '/api/sync') { const r = syncStatus(); return send(res, 200, r ? { ...r, promise: undefined } : { idle: true }); }

@@ -29,6 +29,7 @@ const S = {
   view: localStorage.getItem('view') || 'all',
   f: JSON.parse(localStorage.getItem('filters') || 'null') || { q: '', since: 'all', zones: [], families: [], levels: [], contracts: [], employers: [], showHidden: false, sort: 'firstSeen' },
 };
+for (const k of ['zones', 'families', 'levels', 'contracts', 'employers', 'sectors']) S.f[k] ||= [];
 const saveFilters = () => { localStorage.setItem('filters', JSON.stringify(S.f)); localStorage.setItem('view', S.view); };
 
 async function loadAll() {
@@ -48,6 +49,7 @@ const inView = (job, view) => {
 
 function passFilters(job, f, partial = false) {
   if (f.zones?.length && !job.zones.some((z) => f.zones.includes(z))) return false;
+  if (f.sectors?.length && !f.sectors.includes(job.sector)) return false;
   if (f.families?.length && !job.families.tags.some((t) => f.families.includes(t))) return false;
   if (f.levels?.length && !f.levels.includes(job.level)) return false;
   if (f.contracts?.length && !f.contracts.includes(job.contract)) return false;
@@ -169,6 +171,7 @@ function pageNew() {
       <h4>Détectées depuis</h4>
       <div class="seg">${[['1', '24 h'], ['7', '7 jours'], ['30', '30 jours'], ['all', 'Toutes']].map(([k, l]) => `<button data-since="${k}" class="${S.f.since === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       ${checkGroup('Localisation', 'zones', m.zones, countBy(base, (j) => j.zones))}
+      ${checkGroup('Secteur', 'sectors', (m.sectors || []).filter((s) => base.some((j) => j.sector === s)), countBy(base, (j) => j.sector))}
       ${checkGroup('Type de contrat', 'contracts', m.contracts, countBy(base, (j) => j.contract))}
       ${checkGroup('Expérience demandée', 'levels', m.levels, countBy(base, (j) => j.level))}
       ${checkGroup('Métier', 'families', m.families, countBy(base, (j) => j.families.tags))}
@@ -206,7 +209,7 @@ function pageNew() {
   });
   $('#showHidden').onchange = (e) => { S.f.showHidden = e.target.checked; saveFilters(); render(); };
   $('#sort').onchange = (e) => { S.f.sort = e.target.value; saveFilters(); render(); };
-  $('#reset').onclick = () => { S.f = { q: '', since: 'all', zones: [], families: [], levels: [], contracts: [], employers: [], showHidden: false, sort: S.f.sort }; saveFilters(); render(); };
+  $('#reset').onclick = () => { S.f = { q: '', since: 'all', zones: [], families: [], levels: [], contracts: [], employers: [], sectors: [], showHidden: false, sort: S.f.sort }; saveFilters(); render(); };
   $('#app').querySelectorAll('[data-view]').forEach((b) => b.onclick = () => { S.view = b.dataset.view; saveFilters(); render(); });
   $('#edit-views').onclick = openViewsEditor;
   $('#list').onclick = onJobAction;
@@ -259,7 +262,7 @@ function openViewsEditor() {
     e.preventDefault();
     collect();
     const i = +b.closest('.view-edit')?.dataset.i;
-    if (b.dataset.act === 'attach') S.views[i].filters = { zones: [...S.f.zones], contracts: [...S.f.contracts], levels: [...S.f.levels], families: [...S.f.families], employers: [...S.f.employers] };
+    if (b.dataset.act === 'attach') S.views[i].filters = { zones: [...S.f.zones], sectors: [...S.f.sectors], contracts: [...S.f.contracts], levels: [...S.f.levels], families: [...S.f.families], employers: [...S.f.employers] };
     if (b.dataset.act === 'detach') S.views[i].filters = {};
     if (b.dataset.act === 'del' && confirm(`Supprimer la vue « ${S.views[i].name} » ?`)) S.views.splice(i, 1);
     if (b.id === 'add-view') S.views.push({ id: 'v' + Date.now().toString(36), name: 'Nouvelle vue', keywords: [], filters: {} });
@@ -269,7 +272,7 @@ function openViewsEditor() {
   dlg.showModal();
 }
 function describeFilters(f = {}) {
-  const parts = ['zones', 'contracts', 'levels', 'families', 'employers'].flatMap((k) => f[k] || []);
+  const parts = ['zones', 'sectors', 'contracts', 'levels', 'families', 'employers'].flatMap((k) => f[k] || []);
   return parts.length ? esc(parts.join(', ')) : 'aucun';
 }
 
@@ -424,10 +427,11 @@ async function pageSources() {
       <p class="muted">${STATIC ? `Les offres sont collectées automatiquement chaque jour vers 7 h (heure de Dublin)${window.REPO_ACTIONS_URL ? `. Pour lancer une collecte tout de suite : <a href="${esc(window.REPO_ACTIONS_URL)}" target="_blank" rel="noopener">GitHub → Run workflow</a>` : ''}. « Actualiser » recharge les dernières données.` : 'Synchronisation automatique chaque jour (7 h par défaut, tant que l’appli tourne) et à la demande avec « Actualiser ».'}</p>
     </div>
     <table class="src">
-      <thead><tr><th>Source</th><th>État</th><th>Offres actives</th><th>Dernière tentative</th><th>Dernier succès</th><th>Méthode et couverture</th><th></th></tr></thead>
+      <thead><tr><th>Secteur</th><th>Source</th><th>État</th><th>Offres actives</th><th>Dernière tentative</th><th>Dernier succès</th><th>Méthode et couverture</th><th></th></tr></thead>
       <tbody>${sources.map((s) => {
         const state = s.status === 'manual' ? (s.id === 'manual' ? '<span class="st-ok">Actif</span>' : '<span class="st-off">Non connectée</span>') : s.error && s.lastSuccess !== s.lastAttempt ? '<span class="st-err">Erreur</span>' : s.error ? '<span class="st-err">Partiel</span>' : s.lastSuccess ? '<span class="st-ok">OK</span>' : '<span class="st-off">Jamais synchronisée</span>';
         return `<tr>
+          <td class="small muted">${esc(s.sector || '')}</td>
           <td><b>${esc(s.employer)}</b>${s.site ? `<br><a class="small" href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.site.replace(/^https:\/\//, ''))}</a>` : ''}</td>
           <td>${state}${s.error ? `<div class="small" style="color:var(--bad)">${esc(s.error)}</div>` : ''}${s.note ? `<div class="small muted">${esc(s.note)}</div>` : ''}</td>
           <td>${s.count ?? 0}${s.lastResult ? `<div class="small muted">+${s.lastResult.added} nouvelles, ${s.lastResult.closed} retirées</div>` : ''}</td>

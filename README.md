@@ -28,22 +28,32 @@ Au démarrage, une synchronisation se lance si la dernière date de plus de 24 h
 
 ## Sources réellement couvertes
 
-| Employeur | Méthode | État |
-|---|---|---|
-| Amundi | Flux RSS officiels Talentsoft (`jobs.amundi.com`) | ✅ connectée |
-| Crédit Agricole CIB | Flux RSS officiels Talentsoft (`jobs.ca-cib.com`) | ✅ connectée |
-| Société Générale | Sitemap officiel + données schema.org des annonces | ✅ connectée |
-| JPMorgan Chase | API publique Oracle Recruiting du site carrières | ✅ connectée |
-| Citi | Moteur de recherche officiel `jobs.citi.com` (Radancy) | ✅ connectée |
-| BlackRock | Moteur de recherche officiel `careers.blackrock.com` (Radancy) | ✅ connectée |
-| UBS | API Workday (`ubs.wd3.myworkdayjobs.com`) | ⚠️ implémentée mais bloquée par Cloudflare depuis un serveur ; à tester depuis votre connexion (l’erreur s’affiche dans *Sources*) |
-| BNP Paribas | — | ❌ non connectée : le site refuse les accès automatisés (HTTP 403) et n’a ni flux ni API publics ; utilisez l’ajout par URL |
+Filtre **Secteur** dans l’interface : Banque, Gestion d’actifs, Hedge funds & trading, Private equity & dette privée, Services aux fonds, Fintech.
+
+| Secteur | Employeur | Méthode | État |
+|---|---|---|---|
+| Banque | JPMorgan Chase | API publique Oracle Recruiting | ✅ |
+| Banque | Citi | Moteur de recherche officiel (Radancy) | ✅ |
+| Banque | Barclays | Moteur de recherche officiel (Radancy) | ✅ |
+| Banque | Société Générale | Sitemap officiel + schema.org | ✅ |
+| Banque | Crédit Agricole CIB | Flux RSS officiels Talentsoft | ⏸️ site de recrutement fermé du 18/12/2026 au 04/01/2027 (reprise automatique) |
+| Banque | UBS | API Workday | ⚠️ bloquée par l’anti-robot Cloudflare |
+| Banque | BNP Paribas | — | ❌ accès automatisés refusés : ajout par URL |
+| Gestion d’actifs | Amundi | Flux RSS officiels Talentsoft | ⏸️ même fermeture que CA CIB |
+| Gestion d’actifs | BlackRock | Moteur de recherche officiel (Radancy) | ✅ |
+| Hedge funds & trading | Squarepoint, Qube RT, Man Group, Point72, Schonfeld, ExodusPoint, AQR, Winton, Quadrature, Jane Street, DRW, Hudson River Trading, Jump, IMC, Optiver, Tower Research, Virtu, Flow Traders | API publique Greenhouse | ✅ |
+| Private equity & dette privée | Pemberton Asset Management | API publique Ashby | ✅ |
+| Services aux fonds | IQ-EQ | API publique SmartRecruiters | ✅ |
+| Fintech | Ebury, Trade Republic, Monzo, Coinbase (Greenhouse), Wise (SmartRecruiters), Qonto (Ashby) | API publiques | ✅ |
+
+Non couverts automatiquement (testés) : la plupart des grandes sociétés de gestion et banques européennes (Schroders, AXA IM, DWS, Pictet, Lombard Odier, Natixis, HSBC, Deutsche Bank, Lloyds, NatWest, Julius Baer, Goldman Sachs, Morgan Stanley…). Elles utilisent des plateformes protégées contre les robots (Workday, SuccessFactors, Eightfold) ou sans API publique. Ajoutez leurs offres avec « Ajouter une offre par URL ».
 
 Points à connaître :
 
-- Les flux Talentsoft sont plafonnés à 20 offres : l’appli les subdivise par pays, puis par contrat et par métier. Un seul sous-flux reste plein (CDI IT de CA CIB en France) : quelques offres IT parisiennes de CA CIB peuvent manquer.
-- BlackRock ne publie sur `careers.blackrock.com` qu’une partie de ses offres (262 dans le monde lors des tests).
-- « Paris » couvre Paris et la petite couronne (La Défense, Montrouge, Fontenay-sous-Bois, etc.). Les offres situées ailleurs en France, au Royaume-Uni ou en Irlande du Nord sont écartées.
+- Si une source renvoie une page de maintenance ou passe soudain à 0 offre, l’appli affiche une erreur et **conserve** les offres connues, au lieu de les marquer retirées.
+- Les annonces génériques (« Register your interest », candidatures spontanées) sont ignorées.
+- Les flux Talentsoft sont plafonnés à 20 offres : l’appli les subdivise par pays, puis par contrat et par métier.
+- « Paris » couvre Paris et la petite couronne. Les offres situées ailleurs en France, au Royaume-Uni ou en Irlande du Nord sont écartées.
 
 ## Déduplication
 
@@ -80,6 +90,7 @@ Tout reste sur votre ordinateur, dans `data/` :
 
 Créez un connecteur dans `sources/` qui renvoie des offres `{ nativeId, title, employer, location, url, contractRaw?, postedAt?, description? }`, puis déclarez-le dans `sources/index.js`. Connecteurs réutilisables :
 
+- `fetchGreenhouse`, `fetchSmartRecruiters`, `fetchAshby`, `fetchLever` (`sources/boards.js`) : un employeur de plus = une ligne dans `sources/index.js` (ex. `gh('id', 'Nom', 'identifiant-greenhouse', 'Hedge funds & trading')`) ;
 - `fetchTalentsoft` : tout site Talentsoft/Cegid (URL en `…/handlers/offerRss.ashx`), par exemple d’autres entités du groupe Crédit Agricole ;
 - `fetchRadancy` : sites « TalentBrew » (`/search-jobs`) ;
 - `fetchOracle` : sites Oracle Recruiting (`…fa.oraclecloud.com/hcmUI/CandidateExperience`) ;

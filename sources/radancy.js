@@ -5,15 +5,19 @@ import { getJson, decode, stripTags } from '../lib/http.js';
 const COUNTRIES = { 2963597: 'Ireland', 2960313: 'Luxembourg', 2658434: 'Switzerland', 3017382: 'France', 2635167: 'United Kingdom' };
 
 function parseResults(html, base) {
+  // Chaque offre commence par un lien /job/… portant data-job-id ; le bloc s'arrête à l'offre suivante.
+  // (La structure varie selon les sites : <li> chez Citi/BlackRock, <div> chez Barclays.)
   const out = [];
-  for (const m of html.matchAll(/<a\b[^>]*href="(\/job\/[^"]+)"[^>]*data-job-id="(\d+)"[^>]*>([\s\S]*?)<\/a>([\s\S]*?)(?=<\/li>)/g)) {
-    const [, href, id, inner, after] = m;
-    const block = inner + after;
+  const anchors = [...html.matchAll(/<a\b[^>]*href="(\/job\/[^"]+)"[^>]*data-job-id="(\d+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  anchors.forEach((m, i) => {
+    const [, href, id, inner] = m;
+    const end = i + 1 < anchors.length ? anchors[i + 1].index : html.length;
+    const block = html.slice(m.index, end);
     const title = stripTags((inner.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/) || [, inner])[1]);
-    const location = stripTags((block.match(/class="[^"]*location[^"]*"[^>]*>([\s\S]*?)<\/span>/) || [])[1] || '');
+    const location = stripTags((block.match(/class="[^"]*location[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div)>/) || [])[1] || '');
     const date = (block.match(/class="[^"]*date[^"]*"[^>]*>([^<]*)</) || [])[1]?.trim();
     out.push({ nativeId: id, title: decode(title), location, url: base + href, postedRaw: date });
-  }
+  });
   return out;
 }
 
